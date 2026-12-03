@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CetContact.MainPage"
+             xmlns:models="clr-namespace:CetContact.Models"
+             xmlns:vm="clr-namespace:CetContact.ViewModels"
+             x:DataType="vm:ContactViewModel"
+             Title="Contacts">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <SearchBar
+                       Placeholder="Search by name, phone number, or email..."
+                       Text="{Binding SearchQuery}" />
+            <Label Text="{Binding StatusMessage}" IsVisible="{Binding HasStatusMessage}"
+                   TextColor="IndianRed" FontSize="12" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1" MaximumHeightRequest="360">
+            <Border StrokeShape="RoundRectangle 10" Padding="12">
+                <VerticalStackLayout Spacing="6">
+                    <Entry Placeholder="Name (required)" Text="{Binding Name}" />
+                    <Label Text="{Binding NameError}"
+                           IsVisible="{Binding HasNameError}"
+                           TextColor="IndianRed"
+                           FontSize="12" />
+    
+                    <Entry Placeholder="Email (required, e.g. user@domain.com)" Keyboard="Email" Text="{Binding Email}" />
+                    <Label Text="{Binding EmailError}"
+                           IsVisible="{Binding HasEmailError}"
+                           TextColor="IndianRed"
+                           FontSize="12" />
+    
+                    <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                        <Label Text="Phone numbers (0-9)"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center" />
+                        <Button Text="+ Add phone"
+                                Command="{Binding AddPhoneFieldCommand}"
+                                Padding="10,4" />
+                    </HorizontalStackLayout>
+    
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding PhoneDrafts}"
+                                         Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PhoneDraftItem">
+                                <VerticalStackLayout Spacing="2">
+                                    <Grid ColumnDefinitions="100,*,Auto" ColumnSpacing="6">
+                                        <Entry Grid.Column="0"
+                                               Placeholder="Label"
+                                               Text="{Binding Label}" />
+                                        <Entry Grid.Column="1"
+                                               Placeholder="Phone (0-9)"
+                                               Keyboard="Numeric"
+                                               Text="{Binding Number}"
+                                               TextChanged="OnPhoneTextChanged" />
+                                        <Button Grid.Column="2"
+                                                Text="Remove"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContactViewModel}}, Path=RemovePhoneFieldCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                    <Label Text="{Binding ValidationMessage}"
+                                           IsVisible="{Binding HasValidationError}"
+                                           TextColor="IndianRed"
+                                           FontSize="12" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+    
+                    <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" Margin="0,6,0,0">
+                        <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
+                        <Button Text="Delete contact" Command="{Binding DeleteCommand}" BackgroundColor="IndianRed" />
+                        <Button Text="Clear" Command="{Binding ClearCommand}" BackgroundColor="Gray" />
+                        <Button Text="Reload" Command="{Binding ReloadCommand}" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+        </ScrollView>
+
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Contacts}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding SelectedContact}">
+            <CollectionView.EmptyView>
+                <Label Text="No contacts found." HorizontalOptions="Center" Margin="0,16" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:PhoneContact">
+                    <Border StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                            <Label Text="{Binding PhoneNumbersSummary}" FontSize="13" />
+                            <Label Text="{Binding Email}" FontSize="13" TextColor="Gray" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
